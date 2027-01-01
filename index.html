@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinamometre atölyesi</title>
+<meta name="claude:search" content="5. sınıf fen bilimleri için etkileşimli dinamometre animasyonu. Öğrenci sarı ağırlık kutularını sürükleyip yaylı dinamometreye asar, yay uzar ve kuvvet newton olarak okunur. 20, 50, 100 ve 200 N'luk dinamometreler, ayarlanabilir bölme sayısı, bölme sayma yardımı ve alıştırma soruları içerir. Mavi ızgaralı tahta görünümünde kuvvet ölçme simülasyonu.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--blue:#1747c9;--deep:#0c1f66;--yel:#ffd02b;--red:#ff5227;--ink:#0c1b4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:500 17px/1.5 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h3{font-size:22px}
+p{margin:0}
+svg{display:block;width:100%;user-select:none;-webkit-user-select:none}
+svg text{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800}
+button{font:800 17px/1.1 Nunito,"Trebuchet MS",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer}
+button:hover{background:#fff3c2}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+
+.lab{background:var(--blue) linear-gradient(#ffffff1f 2px,transparent 2px) 0 0/56px 56px;background-image:linear-gradient(#ffffff1c 2px,transparent 2px),linear-gradient(90deg,#ffffff1c 2px,transparent 2px);background-size:56px 56px}
+.stage{position:relative;width:min(100%,max(560px,112svh));margin:auto;color:#fff}
+.top{position:absolute;left:4%;top:4%;width:48%}
+h1{font-size:clamp(25px,5.6vw,48px)}
+.show{margin-top:14px;display:inline-flex;align-items:baseline;justify-content:center;gap:8px;min-width:190px;background:var(--deep);border:5px solid var(--yel);border-radius:20px;padding:10px 20px 2px}
+.show .num{font-size:84px;line-height:1;font-variant-numeric:tabular-nums}
+.show .u{font-size:44px;color:var(--yel)}
+.show.over{border-color:var(--red)}
+.show.over .num{font-size:38px;padding-block:22px 14px}
+.hint{margin-top:10px;max-width:20em;font-weight:700}
+.panel{background:#fff;padding:26px clamp(16px,3vw,36px);display:grid;gap:20px;align-content:center}
+.panel h2{font-size:22px;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{flex:1 1 76px}
+.tools{display:grid;grid-template-columns:1fr 1fr}#full{grid-column:1/-1}
+.opts button{padding-inline:6px}
+#models button{display:grid;justify-items:center;gap:6px}
+#models i{width:100%;height:8px;border-radius:9px;border:1px solid #0003}
+.calc{background:var(--yel);border-radius:16px;padding:14px 18px}
+.calc .num{font-size:clamp(25px,2.6vw,32px);margin-top:4px}
+.calc small{font-size:15px;font-weight:700}
+#read{min-height:4.5em}
+#read b{font-weight:800}
+#read.bad{color:#b02a08;font-weight:700}
+
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.yel{background:var(--yel)}
+.in>h2+p{margin-top:10px;max-width:62ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:18px}
+.steps .num{font-size:34px;color:var(--ink);margin-bottom:4px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:26px}
+.four p{text-align:center}
+.quiz{background:var(--blue);color:#fff}
+.qz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,5vw,70px);align-items:center;margin-top:20px}
+.qz svg{max-width:330px;margin:auto}
+#q{font-size:clamp(24px,3vw,34px);line-height:1.2;margin-bottom:18px}
+#ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ans button{font-size:24px;min-height:66px;border-color:#fff}
+#ans button:disabled{cursor:default;opacity:.55}
+#ans button.ok{background:var(--yel);opacity:1}
+#ans button.no{background:var(--red);color:#fff;opacity:1}
+#fb{min-height:5em;margin-top:16px;font-weight:700}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:26px 50px;margin:26px 0 0}
+dt{font:800 25px/1.1 "Baloo 2","Trebuchet MS",sans-serif}
+dd{margin:4px 0 0;max-width:52ch}
+
+.w{cursor:grab;touch-action:none}.w.drag{cursor:grabbing}
+.w:focus{outline:none}.w:focus-visible .bx{stroke:#fff;stroke-width:5}
+#hook{cursor:ns-resize;touch-action:none}
+@media(min-width:1000px){
+ .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,410px);min-height:min(100svh,900px)}
+ .stage{width:min(100%,112svh);align-self:center}
+ h1{font-size:clamp(34px,3.6vw,48px)}
+}
+@media(max-width:999px){.panel{grid-template-columns:1fr 1fr}.tools{grid-column:1/-1;display:flex}.tools button{flex:1 1 150px}#read{align-self:center}.steps .num{font-size:26px}}
+@media(max-width:640px){
+ .panel{grid-template-columns:minmax(0,1fr)}
+ .stage{width:100%}
+ .top{width:42%;top:16px;left:16px}
+ .show{min-width:0;padding:6px 12px 0;border-width:4px}
+ .show .num{font-size:50px}.show .u{font-size:28px}
+ .show.over .num{font-size:22px;padding-block:12px 8px}
+ .hint{font-size:15px;line-height:1.35}
+ h1{font-size:23px}.tools{display:grid}.steps .num{font-size:23px;white-space:nowrap}
+ .steps,.four{grid-template-columns:1fr 1fr}
+ .qz,dl{grid-template-columns:minmax(0,1fr)}
+ .qz svg{max-width:230px}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="lab" id="lab">
+  <div class="stage" id="wrap">
+    <svg id="svg" aria-label="Dinamometre ve ağırlık kutuları"></svg>
+    <div class="top">
+      <h1>Dinamometre</h1>
+      <div class="show" id="show"><span class="num" id="val">0</span><span class="num u" id="unit">N</span></div>
+      <p class="hint" id="hint">Kutuyu parmağınla tut, kancaya götür ve bırak.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div><h2>En çok kaç newton ölçsün?</h2><div class="opts" id="models"></div></div>
+    <div><h2>Kaç bölmesi olsun?</h2><div class="opts" id="divs"></div></div>
+    <div class="calc"><small>Bir bölmenin değeri</small><div class="num" id="calc"></div><small>En büyük değer ÷ bölme sayısı</small></div>
+    <p id="read" aria-live="polite"></p>
+    <div class="opts tools">
+      <button id="count">Bölmeleri say</button>
+      <button id="clear">Kutuları indir</button>
+      <button id="hide" aria-pressed="false">Sonucu gizle</button>
+      <button id="mid" aria-pressed="false">Ara sayıları gizle</button>
+      <button id="full">Tam ekran</button>
+    </div>
+  </div>
+</section>
+
+<section class="band yel"><div class="in">
+  <h2>Dinamometre dört adımda okunur</h2>
+  <p>Bölme, iki çizgi arasındaki boşluktur. Çizgileri değil, boşlukları say.</p>
+  <svg id="ruler" viewBox="0 0 640 190" role="img" aria-label="0 ile 50 arasında 5 eşit bölme. İbre üçüncü bölmenin sonunda, 30 newtonda."></svg>
+  <div class="steps">
+    <div><div class="num">50 N</div><p>En büyük değeri bul.</p></div>
+    <div><div class="num">5 bölme</div><p>Sıfırdan en sona kadar boşlukları say.</p></div>
+    <div><div class="num">50 ÷ 5 = 10 N</div><p>Böl. Bir bölmenin değerini buldun.</p></div>
+    <div><div class="num">3 × 10 = 30 N</div><p>İbre 3 bölme inmiş. Çarp ve sonucu söyle.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Aynı 20 N, dört farklı yay</h2>
+  <p>İnce yay kolay uzar, küçük kuvvetleri hassas ölçer. Kalın yay zor uzar, büyük kuvvetlere dayanır. Kuvvet hiç değişmez, yalnızca uzama değişir.</p>
+  <div class="four" id="four"></div>
+</div></section>
+
+<section class="band quiz"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>Şimdi sen oku</h2><div class="num" style="font-size:26px" id="score"></div></div>
+  <div class="qz">
+    <svg id="qs" viewBox="0 0 300 440" role="img" aria-label="Soru dinamometresi"></svg>
+    <div><h3 id="q"></h3><div id="ans"></div><p id="fb" aria-live="polite"></p><button id="next">Başka soru</button></div>
+  </div>
+</div></section>
+
+<section class="band yel"><div class="in">
+  <h2>Aklında kalsın</h2>
+  <dl>
+    <div><dt>Kuvvet</dt><dd>Bir itme ya da çekmedir. Birimi newtondur ve N harfiyle gösterilir.</dd></div>
+    <div><dt>Dinamometre</dt><dd>Kuvvetin büyüklüğünü ölçen araçtır. İçinde esnek bir yay bulunur.</dd></div>
+    <div><dt>Ağırlık</dt><dd>Cisme etki eden yer çekimi kuvvetidir. Kuvvet olduğu için dinamometreyle ölçülür, birimi newtondur.</dd></div>
+    <div><dt>Ölçüm sınırı</dt><dd>Her dinamometrenin ölçebileceği en büyük değer vardır. Sınır aşılırsa yay bozulabilir ve eski hâline dönmeyebilir.</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), INK='#0c1b4d';
+// max: en büyük değer, divs: seçilebilir bölme sayıları, w: gövde genişliği, t: yay teli kalınlığı
+const MODELS=[
+ {max:20, divs:[4,10,20], def:10,w:44,t:2,n:13,c:'#35c9e8'},
+ {max:50, divs:[5,10,25], def:5, w:52,t:3,n:11,c:'#ff9d1e'},
+ {max:100,divs:[5,10,20], def:10,w:60,t:4.2,n:8,c:'#ff6fa3'},
+ {max:200,divs:[10,20,40],def:20,w:70,t:5.6,n:5,c:'#9bd63c'}];
+const WEIGHTS=[5,10,15,20,25,30,40,50,75,100];
+const MAXHUNG=4, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- çizim parçaları ---- */
+const spring=(x,y0,y1,w,n=13)=>{let d=`M${x} ${y0-8}V${y0}`;const h=(y1-y0)/n;
+ for(let i=0;i<n;i++)d+=`C${x+w} ${y0+h*i} ${x+w} ${y0+h*(i+.6)} ${x} ${y0+h*(i+.6)}S${x-w} ${y0+h*(i+.9)} ${x} ${y0+h*(i+1)}`;return d};
+// Gövde + cetvel. g:{x,top,zero,len}
+function body(m,div,g,mid=true){
+ const {x,top,zero,len}=g,w=m.w,end=zero+len,px=x+w/2+6,gap=len/div;
+ const every=[1,2,4,5,10].find(k=>div%k==0&&gap*k>=19)||div;
+ let t='';
+ for(let i=0;i<=div;i++){const y=zero+gap*i,L=i%every==0;
+  t+=`<path d="M${px} ${y}h${L?20:12}" stroke="${INK}" stroke-width="${gap<8?1.4:2.4}"/>`;
+  if(L&&(mid||i==0||i==div))t+=`<text x="${px+25}" y="${y+6}" font-size="17" fill="${INK}">${m.max/div*i}</text>`}
+ return `<path d="M${x-62} ${top-22}h124" stroke="#dfe7ff" stroke-width="9" stroke-linecap="round"/>
+ <circle cx="${x}" cy="${top-9}" r="9" fill="none" stroke="#b9c6ee" stroke-width="5"/>
+ <rect x="${px-8}" y="${zero-32}" width="76" height="${len+50}" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/>
+ <text x="${px+25}" y="${zero-13}" font-size="16" fill="#d43a12">N</text>${t}
+ <rect x="${x-w/2}" y="${top}" width="${w}" height="${end+18-top}" fill="#e9f0ff"/>
+ <rect x="${x-w/2}" y="${top}" width="${w*.24}" height="${end+18-top}" fill="#fff"/>
+ <rect x="${x+w*.28}" y="${top}" width="${w*.22}" height="${end+18-top}" fill="#bccbf2"/>`;
+}
+const caps=(m,g)=>[g.top-2,g.zero+g.len+12].map(y=>`<rect x="${g.x-m.w/2-6}" y="${y}" width="${m.w+12}" height="15" rx="5" fill="${m.c}" stroke="${INK}" stroke-width="2"/>`).join('');
+const HOOK=46; // ölçeğin sonundan kanca ucuna
+// Hareketli kısım: yay, çubuk, ibre, kanca. e: uzama (px)
+function moving(m,g,e){const y=g.zero+e,x=g.x,h=y+g.len+HOOK;
+ return {h,spring:spring(x,g.top+14,y-3,m.w*.36,m.n),
+  rod:`M${x} ${y-3}V${h-24}`,
+  ptr:`M${x-m.w*.34} ${y-3}H${x+m.w/2+17}l7 3l-7 3H${x-m.w*.34}Z`,
+  hook:`M${x} ${h-26}v6c14 2 14 20 0 20c-7 0-11-5-10-11`}}
+const movers=(m,g,e)=>{const a=moving(m,g,e);return {h:a.h,s:`<path d="${a.rod}" stroke="#7b8cc4" stroke-width="5"/><path d="${a.spring}" fill="none" stroke="#5b6ba6" stroke-width="${m.t}" stroke-linecap="round"/><path d="${a.ptr}" fill="#ff5227"/>`,
+ k:`<path d="${a.hook}" fill="none" stroke="#dfe7ff" stroke-width="5" stroke-linecap="round"/>`}};
+// Kutu: (0,0) halkanın tepesi
+const box=(s,t,u='N')=>`<circle cy="5" r="6" fill="none" stroke="#dfe7ff" stroke-width="4"/>
+ <rect class="bx" x="${-s/2}" y="11" width="${s}" height="${s}" rx="6" fill="#ffd02b" stroke="${INK}" stroke-width="2"/>
+ <path d="M${s/2-s*.16} 12h${s*.16-7}q6 0 6 6v${s-14}q0 6-6 6h${7-s*.16}Z" fill="#eda90c"/>
+ <text y="${11+s*(u?.52:.68)}" font-size="${s*(u?.42:.55)}" text-anchor="middle" fill="${INK}">${t}</text>
+ <text y="${11+s*.86}" font-size="${s*.3}" text-anchor="middle" fill="${INK}">${u}</text>`;
+
+/* ---- deney tahtası ---- */
+const svg=$('svg'), st={m:1,d:5,hide:false,mid:true};
+const W=WEIGHTS.map((n,i)=>({n,i,hung:n==20,lock:false}));
+let L,G,ext=0,vel=0,drag=null,pull=null,raf=0,last=0,hookY=0,cnt=null,over=false,moved=false,order=[3];
+const M=()=>MODELS[st.m], stepN=()=>M().max/st.d, total=()=>W.reduce((a,w)=>a+(w.hung?w.n:0),0);
+
+function layout(){
+ const small=$('wrap').clientWidth<560;
+ if(L&&L.small==small)return;
+ L=small?{small,vw:420,vh:740,x:250,len:180,k:.86,sh:[[12,396,622],[12,408,728]]}
+        :{small,vw:800,vh:700,x:604,len:220,k:1,sh:[[30,372,540],[30,452,668]]};
+ G={x:L.x,top:42,zero:86,len:L.len};
+ svg.setAttribute('viewBox',`0 0 ${L.vw} ${L.vh}`);
+ W.forEach(w=>w.s=(30+Math.sqrt(w.n)*5.8)*L.k);
+ L.sh.forEach(([a,b,y],r)=>{const row=W.slice(r*5,r*5+5),gap=(b-a-row.reduce((s,w)=>s+w.s,0))/6;let x=a+gap;
+  row.forEach(w=>{w.hx=x+w.s/2;w.hy=y-w.s-12;x+=w.s+gap;w.x=w.hx;w.y=w.hy;w.lock=false})});
+ svg.innerHTML=L.sh.map(([a,b,y])=>`<rect x="${a}" y="${y}" width="${b-a}" height="13" rx="4" fill="#ff8a3c"/><rect x="${a}" y="${y+8}" width="${b-a}" height="6" rx="3" fill="#b94a12"/>`).join('')+
+ `<g id="body"></g><path id="rod" stroke="#7b8cc4" stroke-width="5"/><path id="spr" fill="none" stroke="#5b6ba6" stroke-linecap="round"/><g id="caps"></g><g id="cnt"></g><path id="ptr" fill="#ff5227"/>
+ <g id="hook"><circle id="glow" r="34" fill="#ffd02b" opacity="0"/><path id="hk" fill="none" stroke="#dfe7ff" stroke-width="5" stroke-linecap="round"/><circle id="hit" r="30" fill="transparent"/></g>
+ <g id="str" stroke="#dfe7ff" stroke-width="2.5"></g><g id="ws"></g>`;
+ $('ws').innerHTML=W.map(w=>`<g class="w" data-i="${w.i}" tabindex="0" role="button">${box(w.s,w.n)}<rect x="${-w.s/2}" y="-6" width="${w.s}" height="${w.s+20}" fill="transparent"/></g>`).join('');
+ W.forEach(w=>w.el=$('ws').children[w.i]);
+ // iOS: kutu tutulurken sayfa kaymasın
+ [$('ws'),$('hook')].forEach(e=>e.addEventListener('touchstart',v=>v.preventDefault(),{passive:false}));
+ ext=target();
+}
+const target=()=>Math.min(W.reduce((a,w)=>a+(w.hung&&w.lock?w.n:0),0)/M().max,1.045)*G.len;
+
+function slots(){ // asılı kutular kancanın altında yan yana durur
+ const H=order.map(i=>W[i]).filter(w=>w.hung&&w!==drag?.w);
+ let x=G.x-(H.reduce((a,w)=>a+w.s,0)+6*(H.length-1))/2;
+ H.forEach(w=>{w.tx=x+w.s/2;w.ty=hookY+(H.length>1?16:-5);x+=w.s+6});
+ return H;
+}
+function frame(now){
+ const dt=Math.min((now-last)/1000||.016,.033);last=now;let busy=!!(drag||pull);
+ const to=pull?pull.e:target();
+ if(calm||pull){ext=to;vel=0}
+ else for(let i=0;i<4;i++){vel+=((to-ext)*75-vel*4.4)*dt/4;ext+=vel*dt/4}
+ const hi=G.len*1.06;if(ext>hi){ext=hi;vel*=-.35}if(ext<-6){ext=-6;vel*=-.35} // yay iki uçta hafifçe seker
+ if(Math.abs(to-ext)>.15||Math.abs(vel)>1)busy=true;else{ext=to;vel=0}
+ const m=M(),a=moving(m,G,ext);hookY=a.h;
+ $('rod').setAttribute('d',a.rod);$('spr').setAttribute('d',a.spring);$('ptr').setAttribute('d',a.ptr);$('hk').setAttribute('d',a.hook);
+ for(const i of['glow','hit']){$(i).setAttribute('cx',G.x);$(i).setAttribute('cy',hookY-8)}
+ $('glow').setAttribute('opacity',drag?.near?.75:0);
+ const H=slots();
+ W.forEach(w=>{
+  if(w!==drag?.w){const tx=w.hung?w.tx:w.hx,ty=w.hung?w.ty:w.hy,f=calm?1:1-Math.exp(-dt*16);
+   if(w.hung&&w.lock){w.x+=(tx-w.x)*f;w.y=ty;if(Math.abs(tx-w.x)>.3)busy=true}
+   else{w.x+=(tx-w.x)*f;w.y+=(ty-w.y)*f;
+    if(Math.hypot(tx-w.x,ty-w.y)<2){if(w.hung){w.lock=true;busy=true}else{w.x=tx;w.y=ty}}else busy=true}}
+  w.el.setAttribute('transform',`translate(${w.x.toFixed(2)} ${w.y.toFixed(2)})`)});
+ $('str').innerHTML=H.length>1?H.filter(w=>w.lock).map(w=>`<path d="M${G.x} ${hookY-2}L${w.x} ${w.y}"/>`).join(''):'';
+ // Büyük sayı doğrudan yayın o anki uzamasından hesaplanır; yay durunca son değerde kalır
+ const heavy=!pull&&total()>m.max, v=Math.max(0,Math.min(m.max,Math.round(ext/G.len*m.max)));
+ over=heavy&&(over||ext>=G.len);
+ if(busy)moved=true;
+ else if(moved){moved=false;if(!calm&&total())$('show').animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'})}
+ $('show').classList.toggle('over',over);
+ $('val').textContent=over?'Çok ağır!':st.hide?'?':v;$('unit').hidden=over;
+ raf=busy?requestAnimationFrame(frame):0;
+}
+const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
+
+function explain(){
+ const T=total(),s=stepN(),q=T/s,r=$('read'),m=M();r.className='';
+ if(!T)return r.innerHTML='Kanca boş, ibre <b>0</b> gösteriyor. Bir kutu as ya da kancayı parmağınla aşağı çek.';
+ if(T>m.max){r.className='bad';const b=MODELS.find(x=>x.max>=T);
+  return r.textContent=`Bu dinamometre en çok ${m.max} N ölçer, yay sınıra dayandı. `+(b?`${b.max} N ölçen dinamometreyi dene.`:'Birkaç kutuyu indir.')}
+ if(st.hide)return r.innerHTML=`Sonuç gizli. İbrenin kaç bölme indiğini say ve <b>${s} N</b> ile çarp.`;
+ const k=Math.floor(q);
+ if(q==k)r.innerHTML=`İbre <b>${k} bölme</b> indi.<br><b>${k} × ${s} N = ${T} N</b>`;
+ else if(q-k==.5)r.innerHTML=`İbre <b>${k*s} N</b> ile <b>${(k+1)*s} N</b> çizgilerinin tam ortasında. Sonuç <b>${T} N</b>.`;
+ else r.innerHTML=`İbre <b>${k*s} N</b> ile <b>${(k+1)*s} N</b> arasında kaldı, tam okumak zor. Başka bir bölme sayısı seçip yeniden oku.`;
+}
+function ui(){
+ const m=M();
+ $('models').innerHTML=MODELS.map((x,i)=>`<button data-m="${i}" aria-pressed="${i==st.m}">${x.max}\u00a0N<i style="background:${x.c}"></i></button>`).join('');
+ $('divs').innerHTML=m.divs.map(d=>`<button data-d="${d}" aria-pressed="${d==st.d}">${d}\u00a0bölme</button>`).join('');
+ $('calc').textContent=`${m.max} ÷ ${st.d} = ${stepN()} N`;
+ $('hide').setAttribute('aria-pressed',st.hide);$('mid').setAttribute('aria-pressed',!st.mid);
+ $('body').innerHTML=body(m,st.d,G,st.mid);$('caps').innerHTML=caps(m,G);$('spr').setAttribute('stroke-width',m.t);
+ W.forEach(w=>w.el.setAttribute('aria-label',`${w.n} newton kutu, ${w.hung?'asılı, indirmek':'rafta, asmak'} için Enter`));
+ explain();wake();
+}
+function setHung(w,on){
+ if(on&&!w.hung&&W.filter(x=>x.hung).length>=MAXHUNG){$('hint').textContent=`Kancaya en çok ${MAXHUNG} kutu sığar. Önce birini indir.`;on=false}
+ else $('hint').textContent=on?'Kutuyu geri çekip rafa bırakabilirsin.':'Kutuyu parmağınla tut, kancaya götür ve bırak.';
+ order=order.filter(i=>i!=w.i);if(on)order.push(w.i);
+ w.hung=on;w.lock=false;ui();
+}
+/* Bölmeleri tek tek sayan yardım */
+function stopCount(){clearInterval(cnt);cnt=null;$('cnt').innerHTML='';$('count').textContent='Bölmeleri say'}
+function count(){
+ if(cnt)return stopCount();
+ let i=0;const d=st.d,gap=G.len/d,px=G.x+M().w/2;
+ $('count').textContent='Saymayı durdur';
+ const tick=()=>{
+  if(++i>d){clearInterval(cnt);cnt=setTimeout(()=>{stopCount();explain()},3500);
+   $('read').innerHTML=`<b>${d} bölme</b> saydık. En büyük değeri buna bölelim: <b>${M().max} ÷ ${d} = ${stepN()} N</b>. Her bölme ${stepN()} N.`;return}
+  const y=G.zero+gap*(i-1);
+  $('cnt').innerHTML=`<rect x="${px-2}" y="${G.zero}" width="26" height="${gap*i}" fill="#ffd02b" opacity=".55"/><rect x="${px-2}" y="${y}" width="26" height="${gap}" fill="#ff5227" opacity=".8"/>
+   <path d="M${px+74} ${y+gap/2}l14-9v18z" fill="#ffd02b"/><circle cx="${px+106}" cy="${y+gap/2}" r="22" fill="#ffd02b"/><text x="${px+106}" y="${y+gap/2+9}" font-size="25" text-anchor="middle" fill="${INK}">${i}</text>`};
+ tick();cnt=setInterval(tick,d>20?260:d>10?420:700);
+}
+
+/* ---- sürükleme ---- */
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+svg.addEventListener('pointerdown',e=>{
+ if(drag||pull||e.button)return;
+ const g=e.target.closest('.w'),p=pt(e);
+ if(g){const w=W[g.dataset.i];drag={w,id:e.pointerId,dx:w.x-p.x,dy:w.y-p.y,x0:e.clientX,y0:e.clientY,was:w.hung,moved:false,near:false}}
+ else if(e.target.closest('#hook'))pull={id:e.pointerId,y:p.y,e0:ext,e:ext};
+ else return;
+ svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove',e=>{
+ const p=pt(e);
+ if(pull?.id===e.pointerId){pull.e=Math.max(0,Math.min(G.len,pull.e0+p.y-pull.y));
+  if(!st.hide)$('read').innerHTML=`Kancayı parmağınla çekiyorsun. Uyguladığın kuvvet de newton ile ölçülür!`;wake()}
+ if(drag?.id!==e.pointerId)return;
+ const w=drag.w;
+ if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+  drag.moved=true;$('ws').append(w.el);w.el.classList.add('drag');
+  if(w.hung){w.hung=w.lock=false;order=order.filter(i=>i!=w.i);ui()}}
+ w.x=Math.max(w.s/2,Math.min(L.vw-w.s/2,p.x+drag.dx));w.y=Math.max(0,Math.min(L.vh-w.s-12,p.y+drag.dy));
+ drag.near=Math.abs(w.x-G.x)<75&&Math.abs(w.y-hookY)<85;wake();
+});
+const up=e=>{
+ if(pull?.id===e.pointerId){pull=null;explain();wake()}
+ if(drag?.id!==e.pointerId)return;
+ const d=drag;drag=null;d.w.el.classList.remove('drag');
+ setHung(d.w,e.type=='pointercancel'?d.was:d.moved?d.near:!d.was);
+};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.w');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const w=W[g.dataset.i];setHung(w,!w.hung)}});
+
+$('models').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopCount();st.m=+b.dataset.m;st.d=M().def;ui();$('models').children[st.m].focus()};
+$('divs').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopCount();st.d=+b.dataset.d;ui();$('divs').children[M().divs.indexOf(st.d)].focus()};
+$('count').onclick=count;
+$('clear').onclick=()=>{W.forEach(w=>w.hung=w.lock=false);order=[];ui()};
+$('hide').onclick=()=>{st.hide=!st.hide;ui()};
+$('mid').onclick=()=>{st.mid=!st.mid;ui()};
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():$('lab').requestFullscreen()).catch(()=>{$('full').hidden=true})};
+document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran');
+
+/* ---- cetvel örneği ---- */
+{const a=45,g=110;let s=`<rect x="12" y="78" width="616" height="74" rx="12" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+ for(let i=0;i<=5;i++){const x=a+g*i;s+=`<path d="M${x} 80v26" stroke="${INK}" stroke-width="4"/><text x="${x}" y="138" font-size="28" text-anchor="middle" fill="${INK}">${i*10}</text>`;
+  if(i<5)s+=`<path d="M${x+5} 72Q${x+g/2} 22 ${x+g-5} 72" fill="none" stroke="${i<3?'#d43a12':INK}" stroke-width="5" stroke-linecap="round"/><text x="${x+g/2}" y="36" font-size="28" text-anchor="middle" fill="${i<3?'#b02a08':INK}">${i+1}</text>`}
+ $('ruler').innerHTML=s+`<path d="M${a+g*3} 148l13 24h-26z" fill="#d43a12"/><text x="${a+g*3+22}" y="180" font-size="24" fill="#b02a08">ibre</text>`}
+
+/* ---- dört yay ---- */
+$('four').innerHTML=MODELS.map(m=>{const g={x:105,top:32,zero:74,len:150},a=movers(m,g,20/m.max*150);
+ return `<div><svg viewBox="0 0 220 500" role="img" aria-label="${m.max} newtonluk dinamometrede 20 newton"><rect width="220" height="500" rx="18" fill="#1747c9"/>${body(m,m.def,g)}${a.s}${caps(m,g)}${a.k}<g transform="translate(105 ${a.h-5})">${box(58,20)}</g></svg><p style="margin-top:8px"><b class="num" style="font-size:22px">En çok ${m.max} N</b></p></div>`}).join('');
+
+/* ---- alıştırma ---- */
+let Q,ok=0,n=0,kind=1;
+const rnd=a=>a[Math.floor(Math.random()*a.length)], mix=a=>{for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function ask(){
+ const m=rnd(MODELS),d=rnd(m.divs.filter(x=>x<=20)),s=m.max/d,k=1+Math.floor(Math.random()*(d-1));
+ kind=1-kind;const right=kind?k*s:s;
+ const near=kind?[(k+1)*s,(k-1)*s,k,(k+2)*s,(k+3)*s]:[d,s*2,s+5,s/2,s+1,s+3];
+ const wrong=[...new Set(near)].filter(x=>x>0&&x!=right&&Number.isInteger(x)).slice(0,3);
+ Q={m,d,s,k,right,kind};
+ const g={x:128,top:32,zero:74,len:200};const a=movers(m,g,k/d*200);
+ // Kutu yazısız, ara sayılar gizli: sonucu hesaplamak gerekir
+ $('qs').setAttribute('viewBox','0 0 260 600');
+ $('qs').innerHTML=body(m,d,g,false)+a.s+caps(m,g)+a.k+`<g transform="translate(128 ${a.h-5})">${box(64,'?','')}</g>`;
+ $('q').textContent=kind?'Kutunun ağırlığı kaç newton?':'Bu dinamometrede bir bölme kaç newton?';
+ $('ans').innerHTML=mix([right,...wrong]).map(v=>`<button data-v="${v}">${v} N</button>`).join('');
+ $('fb').textContent=`En büyük değer ${m.max} N. Önce bölmeleri say.`;
+ $('score').textContent=n?`${n} soruda ${ok} doğru`:'';
+}
+$('ans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ const good=+b.dataset.v==Q.right;n++;ok+=good;
+ for(const x of $('ans').children){x.disabled=true;if(+x.dataset.v==Q.right)x.className='ok'}
+ if(!good)b.className='no';
+ $('fb').textContent=(good?'Doğru! ':'Birlikte bakalım. ')+`${Q.d} bölme var: ${Q.m.max} ÷ ${Q.d} = ${Q.s} N.`+(Q.kind?` İbre ${Q.k} bölme inmiş: ${Q.k} × ${Q.s} = ${Q.right} N.`:' Her bölme bu kadar.');
+ $('score').textContent=`${n} soruda ${ok} doğru`;
+};
+$('next').onclick=ask;
+
+/* ---- başlat ---- */
+const start=s=>{
+ if(s?.order&&MODELS[s.m]){Object.assign(st,{m:s.m,d:s.d,hide:s.hide,mid:s.mid});order=s.order;W.forEach(w=>w.hung=order.includes(w.i));ok=s.ok;n=s.n}
+ layout();ui();ask();
+ const ro=new ResizeObserver(()=>{const o=L;layout();if(o!==L){stopCount();drag=pull=null;ui()}});ro.observe($('wrap'));
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({...st,order,ok,n}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
